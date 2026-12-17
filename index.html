@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Animal Facts API</title>
-<meta name="description" content="A free JSON API of animal facts. How to get a random fact, or one by index, with code examples.">
+<meta name="description" content="A free JSON API of animal facts. Get a random fact, or one by index, with a single request.">
 <style>
   :root {
     color-scheme: light dark;
@@ -26,7 +26,7 @@
   h2 { margin: 2.75rem 0 .75rem; font-size: 1.25rem; }
   h3 { margin: 1.75rem 0 .5rem; font-size: 1rem; }
   ul, ol { margin: 0 0 1rem; padding-left: 1.4rem; }
-  #files { columns: 2; }
+  #animals { columns: 2; }
   p { margin: 0 0 1rem; }
   a { color: var(--accent); }
   code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
@@ -44,85 +44,71 @@
 <body>
 <main>
   <h1>Animal Facts API</h1>
-  <p>Free animal facts as plain JSON files. There is no key and no sign-up, and you can call it from any website, app or script.</p>
+  <p>Get a random animal fact, or a specific one, as JSON. There is no key and no sign-up, and you can call it from any website, app or script.</p>
 
-  <h2>Base URL</h2>
-  <pre><code><span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span></code></pre>
+  <h2>Random fact</h2>
+  <pre><code>GET https://animal-facts-api.ilostmymedic.workers.dev/{animal}/random</code></pre>
+  <p>Every request makes a new random pick and returns one fact:</p>
+  <pre><code>{
+  "animal": "dogs",
+  "index": 42,
+  "fact": "A dog's coat colour is built from just two pigments, yellow pheomelanin and black eumelanin."
+}</code></pre>
 
-  <h2>Endpoint</h2>
-  <pre><code>GET <span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>animals/{animal}.json</code></pre>
-  <p>Replace <code>{animal}</code> with one of these names, in lower case:</p>
-  <ul id="files">
-    <li><a href="animals/dogs.json">dogs</a></li>
-    <li><a href="animals/cats.json">cats</a></li>
-    <li><a href="animals/tigers.json">tigers</a></li>
-    <li><a href="animals/sharks.json">sharks</a></li>
-    <li><a href="animals/bears.json">bears</a></li>
-    <li><a href="animals/capybaras.json">capybaras</a></li>
-    <li><a href="animals/kangaroos.json">kangaroos</a></li>
-    <li><a href="animals/elephants.json">elephants</a></li>
-    <li><a href="animals/lions.json">lions</a></li>
-    <li><a href="animals/dolphins.json">dolphins</a></li>
+  <h2>Fact by index</h2>
+  <pre><code>GET https://animal-facts-api.ilostmymedic.workers.dev/{animal}/{index}</code></pre>
+  <p>This returns the same format. Indexes start at 0, and each animal has a different number of facts. An index can point to a different fact after the lists are updated.</p>
+
+  <h2>Animals</h2>
+  <p>Replace <code>{animal}</code> with one of these names. Each link opens a random fact.</p>
+  <ul id="animals">
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/dogs/random">dogs</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/cats/random">cats</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/tigers/random">tigers</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/sharks/random">sharks</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/bears/random">bears</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/capybaras/random">capybaras</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/kangaroos/random">kangaroos</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/elephants/random">elephants</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/lions/random">lions</a></li>
+    <li><a href="https://animal-facts-api.ilostmymedic.workers.dev/dolphins/random">dolphins</a></li>
   </ul>
-  <p>The response is every fact for that animal, as one JSON array of strings:</p>
-  <pre><code>[
-  "First fact.",
-  "Second fact.",
-  …
-]</code></pre>
 
-  <h2>Get a random fact</h2>
-  <p>The files are static, so the server can't pick a fact for you. Your code does it in two steps:</p>
-  <ol>
-    <li>Download the animal's JSON file.</li>
-    <li>Pick a random index from <code>0</code> to <code>length - 1</code>.</li>
-  </ol>
-  <p>Use the array's length instead of a fixed number, because each animal has a different number of facts.</p>
-
+  <h2>Examples</h2>
   <h3>JavaScript</h3>
-  <pre><code>const BASE = "<span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>";
+  <pre><code>const response = await fetch("https://animal-facts-api.ilostmymedic.workers.dev/dogs/random");
+const { fact } = await response.json();
 
-async function randomFact(animal) {
-  const response = await fetch(`${BASE}animals/${animal}.json`);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const facts = await response.json();
-  return facts[Math.floor(Math.random() * facts.length)];
-}
-
-randomFact("dogs").then(console.log);</code></pre>
+console.log(fact);</code></pre>
 
   <h3>Python</h3>
-  <pre><code>import json, random
-from urllib.request import urlopen
+  <pre><code>import requests
 
-with urlopen("<span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>animals/dogs.json") as response:
-    facts = json.load(response)
+response = requests.get("https://animal-facts-api.ilostmymedic.workers.dev/dogs/random")
+print(response.json()["fact"])</code></pre>
+  <p>Python's built-in <code>urllib</code> gets a 403 error unless you set your own <code>User-Agent</code> header.</p>
 
-print(random.choice(facts))</code></pre>
+  <h3>curl</h3>
+  <pre><code>curl https://animal-facts-api.ilostmymedic.workers.dev/dogs/random</code></pre>
 
-  <h3>Command line (bash, curl and jq)</h3>
-  <pre><code>curl -s <span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>animals/dogs.json \
-  | jq -r --argjson r $RANDOM '.[$r % length]'</code></pre>
+  <h2>Errors</h2>
+  <p>An unknown animal, an index that is too high or a wrong address returns HTTP 404 with a reason:</p>
+  <pre><code>{
+  "error": "Index must be from 0 to 249"
+}</code></pre>
+  <p>HTTP 502 means the facts could not be loaded. Try again later.</p>
 
-  <h3>Random animal too</h3>
-  <p>Pick the animal first, then call <code>randomFact</code> from the JavaScript example:</p>
-  <pre><code>const animals = ["dogs", "cats", "tigers", "sharks", "bears", "capybaras", "kangaroos", "elephants", "lions", "dolphins"];
-const animal = animals[Math.floor(Math.random() * animals.length)];
+  <h2>Limits</h2>
+  <p>The random and index addresses share 100,000 requests a day between everyone who uses them. After that they return an error until midnight UTC. If you need a lot of facts, download a full list instead.</p>
 
-randomFact(animal).then(console.log);</code></pre>
-
-  <h3>Several random facts</h3>
-  <p>Download the file once, keep the array, and pick from it as often as you like. You don't need a new request for each fact.</p>
-
-  <h2>Get a fact by index</h2>
-  <p>Indexes start at 0, so the last fact is at <code>facts.length - 1</code>. An index can point to a different fact after the lists are updated.</p>
+  <h2>Full lists</h2>
+  <pre><code>GET <span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>animals/{animal}.json</code></pre>
+  <p>This returns every fact for one animal as a JSON array of strings. Download it once and pick from it as often as you like:</p>
   <pre><code>const response = await fetch("<span class="base">https://ilostmymedic.github.io/Animal-Facts-API/</span>animals/dogs.json");
 const facts = await response.json();
 
-console.log(facts[42]);</code></pre>
-
-  <h2>Errors</h2>
-  <p>An unknown animal name returns HTTP 404 with an HTML page, not JSON. Check the status before you parse the response.</p>
+facts[42];                                        // by index
+facts[Math.floor(Math.random() * facts.length)];  // random</code></pre>
 </main>
 
 <script>
